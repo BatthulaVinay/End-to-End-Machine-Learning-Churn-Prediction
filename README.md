@@ -23,7 +23,7 @@
 </a>
 </p>
 
-Built an end-to-end machine learning system that predicts customer churn using XGBoost, served through FastAPI and deployed with Docker on Hugging Face Spaces. The system includes data preprocessing, feature engineering, model explainability, REST API inference, and an interactive Streamlit dashboard for real-time predictions.
+Built an end-to-end customer churn prediction system using a modular machine learning pipeline. The project includes data ingestion, preprocessing, model training, model explainability, a reusable prediction pipeline, a FastAPI REST API, and an interactive Streamlit application. The Streamlit application is containerized with Docker and deployed on Hugging Face Spaces.
 
 ## 🎯 Problem Statement
 
@@ -81,7 +81,7 @@ This project predicts customers who are likely to churn so businesses can proact
 | **Data Analysis** | Pandas, NumPy |
 | **Data Visualization** | Matplotlib, Seaborn |
 | **Machine Learning** | Scikit-learn, XGBoost |
-| **Backend API** | FastAPI |
+| **Backend API** | FastAPI, Pydantic, Uvicorn |
 | **Frontend** | Streamlit |
 | **Deployment** | Docker, Hugging Face Spaces |
 | **Version Control** | Git, GitHub |
@@ -95,25 +95,24 @@ This project predicts customers who are likely to churn so businesses can proact
 
 ## 🚀 Key Engineering Features
 
-- **End-to-End ML Pipeline:** Built a complete machine learning workflow, including data preprocessing, feature engineering, model training, evaluation, and inference.
-- **Model Benchmarking:** Compared multiple classification algorithms (Logistic Regression, Decision Tree, Random Forest, and XGBoost) to identify the best-performing model.
-- **Explainable AI:** Integrated SHAP to provide both global and local feature importance, improving model transparency and interpretability.
-- **REST API Serving:** Developed a FastAPI backend to deliver low-latency, real-time prediction through RESTful endpoints.
-- **Interactive Web Interface:** Created a Streamlit application that enables users to submit customer information and receive instant churn predictions.
-- **Containerized Deployment:** Dockerized the application to ensure consistent development, testing, and deployment across environments.
-- **Cloud Deployment:** Deployed the complete application on Hugging Face Spaces for public access and demonstration.
-- **Performance Evaluation:** Evaluated models using Precision, Recall, F1-Score, ROC-AUC, and PR-AUC to ensure robust model selection.
-- **Reproducible Workflow:** Structured the project with modular components, making it easy to maintain, extend, and reproduce.
+- **Modular ML Pipeline:** Implemented separate components for data ingestion, preprocessing, model training, and prediction.
+- **Model Benchmarking:** Compared Logistic Regression, Decision Tree, Random Forest, and XGBoost using F1-score.
+- **Model Explainability:** Implemented coefficient-based explanations, tree feature importance, and permutation importance.
+- **REST API:** Developed a FastAPI backend exposing customer churn predictions through REST endpoints.
+- **Interactive Interface:** Built a Streamlit application for collecting customer information and displaying predictions.
+- **Containerization:** Used Docker to package the application for consistent deployment.
+- **Cloud Deployment:** Deployed the Streamlit application on Hugging Face Spaces.
+- **Reusable Preprocessing:** Saved the fitted preprocessing object and reused it during inference.
 
 ## ⭐ Project Highlights
 
-- 🚀 Developed an end-to-end customer churn prediction system using **XGBoost**, achieving a **ROC-AUC of 0.901**.
-- 📊 Benchmarked **five classification models** to identify the best-performing solution.
-- 📈 Improved the **F1-Score by 103.17%** compared to the baseline Logistic Regression model.
-- ⚡ Built a **FastAPI REST API** for real-time inference with low-latency responses.
-- 🖥️ Developed an interactive **Streamlit** web application for user-friendly predictions.
-- 🐳 Containerized the application using **Docker** for consistent deployment across environments.
-- ☁️ Deployed the complete application on **Hugging Face Spaces** for public access.
+- Built a modular end-to-end customer churn prediction system.
+- Implemented a reusable preprocessing and prediction pipeline.
+- Compared four machine learning model families using F1-score.
+- Developed a FastAPI prediction endpoint.
+- Built an interactive Streamlit application.
+- Containerized the application using Docker.
+- Deployed the application on Hugging Face Spaces.
 
 ## 📂 Project Structure
 
@@ -137,7 +136,7 @@ customer-churn-prediction/
 ├── main.py                    # FastAPI REST API
 │
 ├── Dockerfile                 # Docker image configuration
-├── docker-compose.yml         # Multi-container configuration
+├── Docker-compose.yml         # Multi-container configuration
 │
 ├── requirements.txt           # Project dependencies
 ├── setup.py                   # Package configuration
@@ -179,6 +178,8 @@ The dataset contains customer demographics, subscription details, service usage,
 - Total International Minutes, Calls, and Charges
 - Customer Service Calls
 
+The preprocessing pipeline removes selected redundant or unnecessary columns before training. Numerical features are standardized, binary Yes/No features are encoded, and categorical features are one-hot encoded. The same fitted preprocessing object is reused during inference.
+
 ### Prediction Target
 
 The objective is to predict whether a customer will **churn** (leave the telecom service) based on historical usage patterns and account information.
@@ -205,7 +206,7 @@ The objective is to predict whether a customer will **churn** (leave the telecom
 
 ## 🏆 Why XGBoost?
 
-XGBoost was selected because it consistently achieved the highest F1-Score (0.768) and ROC-AUC (0.901) while maintaining a strong balance between precision and recall. Compared with Logistic Regression and Random Forest, it generalized better on unseen data and captured nonlinear relationships more effectively.
+XGBoost was selected as the best-performing candidate based on F1-score in the current evaluation split.
 
 ## 🏗️ System Architecture
 
@@ -254,27 +255,7 @@ graph TD
 
 ## 🔍 Model Explainability
 
-The system includes built-in explainability methods to improve model transparency and support business decision-making.
-
-### Local Explanations
-
-For individual predictions, the system identifies the most influential features contributing to churn predictions.
-
-Depending on the model type:
-
-- **Linear Models:** Uses feature coefficients to calculate contributions.
-- **Tree-Based Models:** Uses feature importance scores.
-- **Top Feature Ranking:** Displays the most impactful features for each prediction.
-
-### Global Explanations
-
-The project uses **Permutation Importance** to measure the impact of each feature on overall model performance.
-
-This approach:
-
-- Measures feature importance based on performance degradation.
-- Is model-agnostic and works across different algorithms.
-- Helps identify the strongest drivers of customer churn.
+Implemented feature-level interpretation using linear model coefficients, tree-based feature importance, and permutation importance to help understand the factors associated with churn predictions.
 
 ### Key Business Insights
 
@@ -344,15 +325,6 @@ http://localhost:8000
 
 Checks whether the API is running.
 
-#### Response
-
-```json
-{
-  "status": "OK",
-  "message": "Customer Churn API is running"
-}
-```
-
 ---
 
 ### Predict Customer Churn
@@ -390,7 +362,13 @@ Predicts whether a customer is likely to churn based on account usage and custom
   "churn_probability": 0.0831,
   "label": "No",
   "explanation": {
-    "...": "Top SHAP feature contributions"
+    "method": "feature-importances",
+    "top_features": [
+      {
+        "feature": "example_feature",
+        "importance": 0.25
+      }
+    ]
   }
 }
 ```
@@ -411,8 +389,8 @@ Predicts whether a customer is likely to churn based on account usage and custom
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/BatthulaVinay/customer-churn-prediction.git
-cd customer-churn-prediction
+git clone https://github.com/BatthulaVinay/End-to-End-Machine-Learning-Churn-Prediction.git
+cd End-to-End-Machine-Learning-Churn-Prediction
 ```
 
 ### 2. Create a Virtual Environment (Recommended)
@@ -440,7 +418,7 @@ pip install -r requirements.txt
 ### 4. Run the FastAPI Server
 
 ```bash
-uvicorn app:app --reload
+uvicorn main:app --reload
 ```
 
 The API will be available at:
@@ -476,6 +454,8 @@ http://localhost:8501
 5. Click **Predict Churn**.
 6. View the prediction probability and explanation.
 
+The FastAPI API and Streamlit interface can run independently. The Streamlit application directly calls the reusable prediction pipeline rather than making HTTP requests to FastAPI.
+
 ## 🔮 Future Improvements
 
 - [ ] Implement **CI/CD pipelines** using GitHub Actions for automated testing and deployment.
@@ -493,21 +473,48 @@ http://localhost:8501
 
 Building this project provided valuable experience in developing and deploying an end-to-end machine learning application. Key takeaways include:
 
-- Benchmarking multiple algorithms is crucial before selecting a production model.
-- Evaluation metrics such as **F1-Score**, **ROC-AUC**, and **PR-AUC** provide a more comprehensive assessment than accuracy alone.
-- Deploying a model requires more than training—it involves API development, containerization, and user interface integration.
-- Designing a modular project structure improves maintainability, scalability, and code reusability.
+## Lessons Learned
+
+- Modularizing an ML project improves code organization and
+  separation of responsibilities.
+- Training and inference must use the same fitted preprocessing
+  pipeline.
+- Model evaluation requires appropriate metrics, particularly
+  for imbalanced classification problems.
+- Saving model and preprocessing artifacts makes inference
+  reusable.
+- Deploying ML applications involves more than model training:
+  APIs, interfaces, containerization, and deployment are also
+  important.
 
 ## 🛠️ Engineering Challenges
 
 During the development of this project, several engineering challenges were encountered and addressed:
 
-- **Class Imbalance:** Evaluated multiple models and metrics beyond accuracy to effectively handle the imbalanced churn dataset.
-- **Model Selection:** Compared Logistic Regression, Decision Tree, Random Forest, and XGBoost to identify the best-performing model.
-- **Prediction Pipeline:** Built a reusable prediction pipeline to ensure consistent preprocessing during both training and inference.
-- **API Integration:** Integrated the machine learning model with FastAPI to provide real-time predictions through REST endpoints.
-- **End-to-End Deployment:** Containerized the application using Docker and deployed it on Hugging Face Spaces for reproducible execution.
-- **Model Explainability:** Incorporated feature importance explanations to improve prediction transparency and user trust.
+## Engineering Challenges
+
+- **Class Imbalance:** Incorporated class weighting strategies
+  into Logistic Regression, Random Forest, and XGBoost
+  configurations.
+
+- **Modular Architecture:** Separated data ingestion,
+  transformation, model training, and prediction into
+  reusable components.
+
+- **Preprocessing Consistency:** Saved the fitted preprocessing
+  object and reused it during inference.
+
+- **Model Selection:** Implemented a training component that
+  compares multiple classification algorithms using F1-score.
+
+- **API Development:** Built a FastAPI endpoint to accept
+  structured customer information and return predictions.
+
+- **Application Deployment:** Containerized the Streamlit
+  application using Docker and deployed it on Hugging Face Spaces.
+
+- **Explainability:** Implemented coefficient-based and
+  feature-importance methods to interpret model behavior.
   
 ## 📄 License
 
