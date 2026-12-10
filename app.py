@@ -77,12 +77,3 @@ if submit:
     except Exception as e:
         st.error(f"Error: {str(e)}")
         st.code(traceback.format_exc())
-
-        
-        st.write(f"Prediction: {'Churn' if predictions[0] == 1 else 'No Churn'}")
-        st.write(f"Probability: {round(float(probabilities[0]), 4)}")
-        st.json(explanation)
-        
-    except Exception as e:
-        st.error(f"Error: {str(e)}")
-        st.code(traceback.format_exc())
