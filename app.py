@@ -1,6 +1,9 @@
+import os
+import requests
 import streamlit as st
 import traceback
-from src.pipeline.predict_pipeline import PredictPipeline, CustomData
+
+API_URL = os.getenv("API_URL","http://localhost:8000")
 
 st.set_page_config(page_title="Churn Predictor", layout="centered")
 
@@ -31,18 +34,56 @@ with st.form("churn_form"):
     
     submit = st.form_submit_button("Predict Churn")
 
+
 if submit:
     try:
-        data = CustomData(
-            account_length, total_day_minutes, total_eve_minutes, total_night_minutes,
-            total_intl_minutes, customer_service_calls, number_vmail_messages, 
-            total_day_calls, total_eve_calls, total_night_calls, total_intl_calls, 
-            international_plan, voice_mail_plan, area_code
+        # 1. Prepare customer information
+        payload = {
+            "account_length": account_length,
+            "total_day_minutes": total_day_minutes,
+            "total_eve_minutes": total_eve_minutes,
+            "total_night_minutes": total_night_minutes,
+            "total_intl_minutes": total_intl_minutes,
+            "customer_service_calls": customer_service_calls,
+            "number_vmail_messages": number_vmail_messages,
+            "total_day_calls": total_day_calls,
+            "total_eve_calls": total_eve_calls,
+            "total_night_calls": total_night_calls,
+            "total_intl_calls": total_intl_calls,
+            "international_plan": international_plan,
+            "voice_mail_plan": voice_mail_plan,
+            "area_code": area_code
+        }
+
+        # 2. Send customer information to FastAPI
+        response = requests.post(
+            f"{API_URL}/predict",
+            json=payload,
+            timeout=30
         )
-        df = data.get_data_as_dataframe()
-        
-        predictions, probabilities = predictor.predict(df)
-        explanation = predictor.explain(df, top_n=5)
+
+        # 3. Check whether the API request succeeded
+        response.raise_for_status()
+
+        # 4. Convert API response into a Python dictionary
+        result = response.json()
+
+        # 5. Display results in Streamlit
+        st.write(
+            f"Prediction: {'Churn' if result['churn_prediction'] == 1 else 'No Churn'}"
+        )
+
+        st.write(f"Probability: {result['churn_probability']}")
+
+        st.json(result["explanation"])
+
+    except requests.exceptions.RequestException as e:
+        st.error(f"API request failed: {str(e)}")
+
+    except Exception as e:
+        st.error(f"Error: {str(e)}")
+        st.code(traceback.format_exc())
+
         
         st.write(f"Prediction: {'Churn' if predictions[0] == 1 else 'No Churn'}")
         st.write(f"Probability: {round(float(probabilities[0]), 4)}")
