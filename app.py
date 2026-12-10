@@ -7,12 +7,6 @@ API_URL = os.getenv("API_URL","http://localhost:8000")
 
 st.set_page_config(page_title="Churn Predictor", layout="centered")
 
-@st.cache_resource
-def get_predictor():
-    return PredictPipeline()
-
-predictor = get_predictor()
-
 st.title("📊 Customer Churn Prediction")
 
 with st.form("churn_form"):
