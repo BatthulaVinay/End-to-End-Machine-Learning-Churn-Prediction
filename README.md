@@ -149,7 +149,6 @@ customer-churn-prediction/
 └── README.md                  # Project documentation
 ```
 
-
 ## 📊 Dataset Overview
 
 The project uses a **telecommunications customer churn dataset** to predict whether a customer is likely to discontinue the service.
@@ -199,10 +198,12 @@ The objective is to predict whether a customer will **churn** (leave the telecom
 
 ## 📈 Model Performance Improvement
 
-| Model | F1-Score | Improvement |
-| :--- | :---: | :--- |
-| **Standard LR** (Baseline) | 0.378 | - |
-| **XGBoost** (Best) | 0.768 | **+103.17%** |
+| Model               | F1-score  | Improvement over baseline |
+| ------------------- | --------- | ------------------------- |
+| Logistic Regression | 0.378     | Baseline                  |
+| Decision Tree       | 0.644     | +70.37%                   |
+| Random Forest       | 0.702     | +85.71%                   |
+| XGBoost             | **0.768** | **+103.17%**              |
 
 ## 🏆 Why XGBoost?
 
