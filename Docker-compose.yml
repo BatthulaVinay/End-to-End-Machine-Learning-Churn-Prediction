@@ -11,6 +11,7 @@ services:
       - .:/app
     restart: always
 
+  
   streamlit:
     build: .
     container_name: churn_streamlit
@@ -19,4 +20,6 @@ services:
       - "8501:8501"
     volumes:
       - .:/app
+    environment:
+      - API_URL=http://fastapi:8000
     restart: always
