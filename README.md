@@ -474,25 +474,15 @@ The FastAPI API and Streamlit interface can run independently. The Streamlit app
 
 Building this project provided valuable experience in developing and deploying an end-to-end machine learning application. Key takeaways include:
 
-## Lessons Learned
-
-- Modularizing an ML project improves code organization and
-  separation of responsibilities.
-- Training and inference must use the same fitted preprocessing
-  pipeline.
-- Model evaluation requires appropriate metrics, particularly
-  for imbalanced classification problems.
-- Saving model and preprocessing artifacts makes inference
-  reusable.
-- Deploying ML applications involves more than model training:
-  APIs, interfaces, containerization, and deployment are also
-  important.
+- Modularizing an ML project improves code organization and separation of responsibilities.
+- Training and inference must use the same fitted preprocessing pipeline.
+- Model evaluation requires appropriate metrics, particularly for imbalanced classification problems.
+- Saving model and preprocessing artifacts makes inference reusable.
+- Deploying ML applications involves more than model training: APIs, interfaces, containerization, and deployment are also important.
 
 ## 🛠️ Engineering Challenges
 
 During the development of this project, several engineering challenges were encountered and addressed:
-
-## Engineering Challenges
 
 - **Class Imbalance:** Incorporated class weighting strategies
   into Logistic Regression, Random Forest, and XGBoost
